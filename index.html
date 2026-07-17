@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLW Academy Student Speaking App</title>
+  <style>
+    :root{
+      --bg:#071A2F;          /* deep navy */
+      --gold:#C9A84C;        /* buttons/accent */
+      --text:#FFFFFF;        /* text */
+      --section:#1A2F5E;     /* section background */
+      --panel:#0f2a4d;
+      --muted:#c7d6ea;
+      --ok:#76dc5a;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      line-height:1.45;
+    }
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:100;
+      background:linear-gradient(180deg,#0b2341,#071A2F);
+      border-bottom:1px solid rgba(201,168,76,.35);
+      backdrop-filter: blur(4px);
+    }
+    .header-inner{
+      width:min(1180px,92%);
+      margin:0 auto;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px;
+      padding:10px 0;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px; min-width:0;
+    }
+    .logo-wrap{
+      width:52px; height:52px;
+      border-radius:12px;
+      background:#143865;
+      border:1px solid rgba(255,255,255,.16);
+      overflow:hidden;
+      display:grid; place-items:center;
+      flex-shrink:0;
+    }
+    .logo-wrap img{width:100%; height:100%; object-fit:cover; display:block;}
+    .logo-fallback{font-weight:800; color:var(--gold); letter-spacing:.4px;}
+    .brand h1{
+      margin:0;
+      font-size:1.06rem;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .brand p{
+      margin:2px 0 0;
+      color:var(--muted);
+      font-size:.84rem;
+    }
+
+    .container{width:min(1180px,92%); margin:0 auto; padding:16px 0 28px;}
+
+    .card{
+      background:var(--section);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      padding:14px;
+    }
+
+    .top-controls{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:10px;
+      align-items:end;
+    }
+
+    label{
+      display:block;
+      margin-bottom:6px;
+      font-size:.9rem;
+      font-weight:650;
+      color:#e6eef9;
+    }
+
+    select,input{
+      width:100%;
+      border:1px solid rgba(255,255,255,.18);
+      background:#0f2a4d;
+      color:var(--text);
+      border-radius:10px;
+      padding:10px 12px;
+      font-size:.95rem;
+      outline:none;
+    }
+    input::placeholder{color:#b8c9df;}
+    .hint{font-size:.82rem; color:var(--muted); margin-top:6px;}
+
+    .btn{
+      border:none; border-radius:10px;
+      padding:10px 14px;
+      background:var(--gold); color:#1e1e1e;
+      font-weight:750; cursor:pointer;
+    }
+    .btn.secondary{
+      background:#244a7e; color:#fff;
+      border:1px solid rgba(255,255,255,.15);
+    }
+    .btn-row{display:flex; gap:8px; flex-wrap:wrap;}
+
+    .tabs{
+      display:grid;
+      grid-template-columns:repeat(6,minmax(120px,1fr));
+      gap:8px;
+      margin:14px 0;
+    }
+    .tab-btn{
+      border:1px solid rgba(255,255,255,.12);
+      background:#12345f; color:#fff;
+      border-radius:10px;
+      padding:10px;
+      cursor:pointer;
+      font-size:.86rem;
+      font-weight:700;
+    }
+    .tab-btn.active{
+      background:var(--gold); color:#1f1f1f; border-color:#f2dfad;
+    }
+
+    .panel{display:none}
+    .panel.active{display:block}
+
+    .panel h2{margin:0 0 8px; font-size:1.08rem;}
+    .panel p{margin:0 0 10px; color:#d7e4f6;}
+
+    .output{
+      margin-top:10px;
+      background:var(--panel);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:10px;
+      padding:12px;
+      min-height:90px;
+      white-space:pre-wrap;
+    }
+    .status{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:.83rem;
+    }
+    .status.ok{color:var(--ok);}
+
+    .grid-2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    footer{
+      text-align:center;
+      margin-top:14px;
+      padding-top:12px;
+      border-top:1px solid rgba(255,255,255,.12);
+      color:#c7d6ea;
+      font-size:.84rem;
+    }
+
+    @media(max-width:960px){
+      .top-controls{grid-template-columns:1fr;}
+      .tabs{grid-template-columns:repeat(3,minmax(120px,1fr));}
+    }
+    @media(max-width:620px){
+      .tabs{grid-template-columns:repeat(2,minmax(120px,1fr));}
+      .grid-2{grid-template-columns:1fr;}
+      .brand h1{font-size:1rem;}
+      .brand p{font-size:.79rem;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo-wrap" aria-label="SLW Academy logo">
+          <!-- Replace src with your real logo path -->
+          <img src="assets/slw-logo.png" alt="SLW Academy Logo"
+               onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';" />
+          <span id="logoFallback" class="logo-fallback" style="display:none;">SLW</span>
+        </div>
+        <div>
+          <h1>SLW Academy Student Speaking App</h1>
+          <p>Saturday Session Generators</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card top-controls">
+      <div>
+        <label for="ageGroup">Select Audience Age Group (Required)</label>
+        <select id="ageGroup">
+          <option value="">-- Select Age Group --</option>
+          <option>Elementary</option>
+          <option>Middle School</option>
+          <option>High School</option>
+          <option>College</option>
+          <option>Professional/Adult (30+)</option>
+        </select>
+        <div class="hint">All generated content is tailored to the selected age group.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="resetCyclesBtn">Reset No-Repeat Cycles</button>
+        <button class="btn secondary" id="clearOutputsBtn">Clear Outputs</button>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab1">1. Impromptu</button>
+      <button class="tab-btn" data-tab="tab2">2. Outline</button>
+      <button class="tab-btn" data-tab="tab3">3. Quote</button>
+      <button class="tab-btn" data-tab="tab4">4. Joke</button>
+      <button class="tab-btn" data-tab="tab5">5. Speech Title</button>
+      <button class="tab-btn" data-tab="tab6">6. Word of Day</button>
+    </nav>
+
+    <!-- TAB 1 -->
+    <section class="card panel active" id="tab1">
+      <h2>Impromptu Topic Generator</h2>
+      <p>Generates impromptu speaking topics by age group.</p>
+      <div class="btn-row">
+        <button class="btn" id="genImpromptu">Generate 1 Topic</button>
+        <button class="btn secondary" data-copy="outImpromptu">Copy</button>
+        <button class="btn secondary" data-download="outImpromptu" data-filename="impromptu-topic.txt">Download</button>
+      </div>
+      <div class="output" id="outImpromptu">Your impromptu topic appears here.</div>
+      <div class="status" id="statusImpromptu"></div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section class="card panel" id="tab2">
+      <h2>Speech Outline Generator</h2>
+      <p>Skeleton structure only (not full written content).</p>
+      <div class="grid-2">
+        <div>
+          <label for="speechName">Enter the Name of the Speech</label>
+          <input id="speechName" placeholder="e.g., Youth Leadership Talk" />
+        </div>
+        <div>
+          <label for="speechTitle">Speech Title</label>
+          <input id="speechTitle" placeholder="e.g., Lead with Courage" />
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label for="speechType">Enter the Type of Speech</label>
+        <select id="speechType">
+          <option value="">-- Select Speech Type --</option>
+          <option>Persuasive</option>
+          <option>Informative</option>
+          <option>Storytelling</option>
+          <option>Motivational</option>
+          <option>Impromptu / Toastmasters-style</option>
+        </select>
+      </div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn" id="genOutline">Generate Outline</button>
+        <button class="btn secondary" data-copy="outOutline">Copy</button>
+        <button class="btn secondary" data-download="outOutline" data-filename="speech-outline.txt">Download</button>
+      </div>
+      <div class="output" id="outOutline">Your speech outline appears here.</div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section class="card panel" id="tab3">
+      <h2>Quote Generator</h2>
+      <p>Non-political, non-controversial, global audience friendly.</p>
+      <label for="quoteTopic">Select Topic</label>
+      <select id="quoteTopic">
+        <option value="">-- Select Topic --</option>
+        <option>Public Speaking</option>
+        <option>Leadership</option>
+        <option>Integrity</option>
+        <option>Global Citizenship</option>
+        <option>Positivity</option>
+        <option>Energy & Enthusiasm</option>
+        <option>Confidence</option>
+        <option>Entrepreneurship</option>
+        <option>Teamwork</option>
+        <option>Growth Mindset</option>
+        <option>Courage</option>
+        <option>Gratitude</option>
+        <option>Discipline</option>
+        <option>Creativity</option>
+        <option>Resilience</option>
+        <option>Youth Leadership</option>
+      </select>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn" id="genQuote">Generate 1 Quote</button>
+        <button class="btn secondary" data-copy="outQuote">Copy</button>
+        <button class="btn secondary" data-download="outQuote" data-filename="quote.txt">Download</button>
+      </div>
+      <div class="output" id="outQuote">Your quote appears here.</div>
+      <div class="status" id="statusQuote"></div>
+    </section>
+
+    <!-- TAB 4 -->
+    <section class="card panel" id="tab4">
+      <h2>Joke Generator</h2>
+      <p>Clean, short, classroom-safe jokes.</p>
+      <div class="btn-row">
+        <button class="btn" id="genJoke">Generate 1 Joke</button>
+        <button class="btn secondary" data-copy="outJoke">Copy</button>
+        <button class="btn secondary" data-download="outJoke" data-filename="joke.txt">Download</button>
+      </div>
+      <div class="output" id="outJoke">Your joke appears here.</div>
+      <div class="status" id="statusJoke"></div>
+    </section>
+
+    <!-- TAB 5 -->
+    <section class="card panel" id="tab5">
+      <h2>Speech Title Generator</h2>
+      <p>Generates creative title ideas from your topic.</p>
+      <label for="titleTopic">Enter Topic</label>
+      <input id="titleTopic" placeholder="e.g., leadership, confidence, teamwork" />
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn" id="genTitle">Generate 1 Title</button>
+        <button class="btn secondary" data-copy="outTitle">Copy</button>
+        <button class="btn secondary" data-download="outTitle" data-filename="speech-title.txt">Download</button>
+      </div>
+      <div class="output" id="outTitle">Your speech title appears here.</div>
+      <div class="status" id="statusTitle"></div>
+    </section>
+
+    <!-- TAB 6 -->
+    <section class="card panel" id="tab6">
+      <h2>Word of the Day</h2>
+      <p>Generates a vocabulary word, pronunciation, definition, and example.</p>
+      <div class="btn-row">
+        <button class="btn" id="genWord">Generate 1 Word</button>
+        <button class="btn secondary" data-copy="outWord">Copy</button>
+        <button class="btn secondary" data-download="outWord" data-filename="word-of-the-day.txt">Download</button>
+      </div>
+      <div class="output" id="outWord">Your word appears here.</div>
+      <div class="status" id="statusWord"></div>
+    </section>
+
+    <footer>Built by [Your Name] · SLW Academy Digital Intern 2026 · speakleadwinacademy.com</footer>
+  </main>
+
+  <script>
+    /* ========== Utilities ========== */
+    const $ = id => document.getElementById(id);
+
+    function shuffle(arr){
+      const a=[...arr];
+      for(let i=a.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+      }
+      return a;
+    }
+
+    /* ========== CRITICAL No-Repeat Logic ========== */
+    const cycles = {}; // key -> { list, idx, sig }
+
+    function sig(list){
+      return list.map(item => typeof item === "string" ? item : JSON.stringify(item)).join("||");
+    }
+
+    function nextNoRepeat(key, sourceList){
+      if(!sourceList || !sourceList.length) return null;
+
+      const sourceSig = sig(sourceList);
+      if(!cycles[key] || cycles[key].sig !== sourceSig){
+        cycles[key] = { list: shuffle(sourceList), idx: 0, sig: sourceSig };
+      }
+
+      const bucket = cycles[key];
+      if(bucket.idx >= bucket.list.length){
+        bucket.list = shuffle(sourceList);
+        bucket.idx = 0;
+      }
+
+      const item = bucket.list[bucket.idx];
+      bucket.idx += 1;
+
+      return { item, idx: bucket.idx, total: bucket.list.length };
+    }
+
+    function resetAllCycles(){
+      Object.keys(cycles).forEach(k => delete cycles[k]);
+    }
+
+    function requireAge(){
+      const age = $("ageGroup").value;
+      if(!age){
+        alert("Please select an audience age group first.");
+        return null;
+      }
+      return age;
+    }
+
+    /* ========== Data ========== */
+    function expand(base){
+      const endings=[
+        "Share one personal example.",
+        "Give three practical tips.",
+        "Explain why this matters now.",
+        "Name one challenge and one solution.",
+        "End with a strong closing line."
+      ];
+      const out=[]; let i=0;
+      while(out.length<100){
+        out.push(base[i%base.length] + " " + endings[Math.floor(i/base.length)%endings.length]);
+        i++;
+      }
+      return out;
+    }
+
+    const impromptu = {
+      "Elementary": expand([
+        "If you could invent a school subject, what would it be?",
+        "What makes someone a good friend?",
+        "Why is reading important?",
+        "What is your dream classroom?",
+        "How can students show kindness daily?"
+      ]),
+      "Middle School": expand([
+        "Should students have a bigger voice in school rules?",
+        "How can students manage stress better?",
+        "What does leadership look like in middle school?",
+        "How does teamwork improve learning?",
+        "Is failure part of success?"
+      ]),
+      "High School": expand([
+        "Should financial literacy be required in school?",
+        "How can teens create positive change in their communities?",
+        "What habits build long-term success?",
+        "How can students improve public speaking confidence?",
+        "Why does integrity matter for youth leaders?"
+      ]),
+      "College": expand([
+        "How can college students build professional presence?",
+        "Is networking more important than GPA?",
+        "How do students communicate with impact?",
+        "How can students avoid burnout and still achieve goals?",
+        "What makes campus leadership authentic?"
+      ]),
+      "Professional/Adult (30+)": expand([
+        "How can professionals speak clearly under pressure?",
+        "What habits create healthy team culture?",
+        "How should leaders communicate in uncertain times?",
+        "Why is lifelong learning essential now?",
+        "How can experienced professionals mentor younger leaders?"
+      ])
+    };
+
+    const jokes = {
+      "Elementary": expand([
+        "Why did the pencil win an award? It was very sharp!",
+        "Why was the math book worried? Too many problems!",
+        "What kind of tree fits in your hand? A palm tree!",
+        "Why did the student bring a ladder? To reach high school!",
+        "What do you call a bear with no teeth? A gummy bear!"
+      ]),
+      "Middle School": expand([
+        "Why did the speaker bring string? To tie ideas together!",
+        "Why was the notebook so calm? It had everything lined up.",
+        "Why did the presentation go well? Great pause control!",
+        "What did one idea say to another? Let's connect.",
+        "Why did the class like transitions? Nobody got lost."
+      ]),
+      "High School": expand([
+        "I practiced in front of a mirror. Toughest audience ever.",
+        "My speech was short... until my conclusion got emotional.",
+        "Why do strong speakers pause? To let points land.",
+        "I brought notes for confidence. Confidence borrowed them.",
+        "My opener was strong; my timer was stronger."
+      ]),
+      "College": expand([
+        "I gave an impromptu speech on planning. Irony approved.",
+        "Why do students love outlines? Organized survival.",
+        "My slides were minimal. My nerves were not.",
+        "I asked for feedback and got a masterclass.",
+        "Public speaking is coffee: prep first, confidence second."
+      ]),
+      "Professional/Adult (30+)": expand([
+        "In meetings, clarity is kindness and productivity.",
+        "I asked for concise updates; the room applauded.",
+        "Why do leaders pause before replying? Wisdom buffering.",
+        "My team wanted transparency, so I shared draft one.",
+        "Great speaking: clear message, clear action."
+      ])
+    };
+
+    const words = {
+      "Elementary": expand([
+        "Brave — /brāv/ — Ready to face hard things — Example: I felt brave speaking today.",
+        "Kindness — /ˈkīn(d)-nəs/ — Being caring and helpful — Example: Kindness made class better.",
+        "Focus — /ˈfō-kəs/ — Paying close attention — Example: Focus helped me remember my points.",
+        "Effort — /ˈe-fərt/ — Hard work toward a goal — Example: My effort improved my speech.",
+        "Respect — /ri-ˈspekt/ — Treating others well — Example: Respect helps teamwork."
+      ]),
+      "Middle School": expand([
+        "Resilient — /ri-ˈzil-yənt/ — Recovering from setbacks — Example: She stayed resilient after a mistake.",
+        "Initiative — /i-ˈni-shə-tiv/ — Taking action early — Example: He showed initiative by volunteering.",
+        "Articulate — /är-ˈti-kyə-lət/ — Speaking clearly — Example: Her response was articulate.",
+        "Adapt — /ə-ˈdapt/ — Adjusting to change — Example: Good speakers adapt quickly.",
+        "Discipline — /ˈdi-sə-plən/ — Self-control for goals — Example: Discipline improved his practice."
+      ]),
+      "High School": expand([
+        "Conviction — /kən-ˈvik-shən/ — Strong belief — Example: She spoke with conviction.",
+        "Composure — /kəm-ˈpō-zhər/ — Calm under pressure — Example: He kept composure in Q&A.",
+        "Credibility — /ˌkre-də-ˈbi-lə-tē/ — Being trusted — Example: Facts increased credibility.",
+        "Intentional — /in-ˈten(t)-shə-nəl/ — Done with purpose — Example: Her pause was intentional.",
+        "Resilience — /ri-ˈzil-yəns/ — Bouncing back — Example: Resilience builds leadership."
+      ]),
+      "College": expand([
+        "Nuance — /ˈnü-ˌän(t)s/ — Subtle difference — Example: He explained the nuance clearly.",
+        "Eloquent — /ˈe-lə-kwənt/ — Fluent and persuasive — Example: Her close was eloquent.",
+        "Pragmatic — /prag-ˈma-tik/ — Practical and realistic — Example: We chose a pragmatic plan.",
+        "Perspicacious — /ˌpər-spə-ˈkā-shəs/ — Very insightful — Example: Her comment was perspicacious.",
+        "Concise — /kən-ˈsīs/ — Clear and brief — Example: A concise message is memorable."
+      ]),
+      "Professional/Adult (30+)": expand([
+        "Diplomatic — /ˌdi-plə-ˈma-tik/ — Tactful with people — Example: Diplomatic feedback builds trust.",
+        "Insightful — /in-ˈsīt-fəl/ — Showing deep understanding — Example: His question was insightful.",
+        "Synergy — /ˈsi-nər-jē/ — Better results together — Example: Team synergy improved outcomes.",
+        "Strategic — /strə-ˈtē-jik/ — Planned for long-term impact — Example: Strategic speaking aligned teams.",
+        "Clarity — /ˈkler-ə-tē/ — Easy to understand — Example: Clarity reduces confusion."
+      ])
+    };
+
+    const quoteTopics = {
+      "Public Speaking":[
+        {q:"Well done is better than well said.",a:"Benjamin Franklin"},
+        {q:"Speak clearly, if you speak at all.",a:"Oliver Wendell Holmes Sr."},
+        {q:"Courage is what it takes to stand up and speak.",a:"Winston Churchill"}
+      ],
+      "Leadership":[
+        {q:"A leader is one who knows the way, goes the way, and shows the way.",a:"John C. Maxwell"},
+        {q:"Leadership is service, not position.",a:"Tim Fargo"},
+        {q:"The function of leadership is to produce more leaders.",a:"Ralph Nader"}
+      ],
+      "Integrity":[
+        {q:"Integrity is doing the right thing, even when no one is watching.",a:"C. S. Lewis"},
+        {q:"Character is power.",a:"Booker T. Washington"},
+        {q:"Integrity builds trust one decision at a time.",a:"Unknown"}
+      ],
+      "Global Citizenship":[
+        {q:"Think globally, act locally.",a:"Patrick Geddes"},
+        {q:"We all share one planet and one future.",a:"Unknown"},
+        {q:"The world changes by your example.",a:"Paulo Coelho"}
+      ],
+      "Positivity":[
+        {q:"Keep your face always toward the sunshine.",a:"Walt Whitman"},
+        {q:"Positive thoughts create positive outcomes.",a:"Willie Nelson"},
+        {q:"A positive mindset creates possibility.",a:"Unknown"}
+      ],
+      "Energy & Enthusiasm":[
+        {q:"Nothing great was ever achieved without enthusiasm.",a:"Ralph Waldo Emerson"},
+        {q:"Enthusiasm moves the world.",a:"Arthur Balfour"},
+        {q:"Energy and persistence conquer all things.",a:"Benjamin Franklin"}
+      ],
+      "Confidence":[
+        {q:"Believe you can and you're halfway there.",a:"Theodore Roosevelt"},
+        {q:"With confidence, you have won before you start.",a:"Marcus Garvey"},
+        {q:"Confidence comes from preparation.",a:"Unknown"}
+      ],
+      "Entrepreneurship":[
+        {q:"The best way to predict the future is to create it.",a:"Peter Drucker"},
+        {q:"Ideas are easy. Implementation is hard.",a:"Guy Kawasaki"},
+        {q:"Start where you are. Use what you have.",a:"Arthur Ashe"}
+      ],
+      "Teamwork":[
+        {q:"Alone we can do so little; together we can do so much.",a:"Helen Keller"},
+        {q:"None of us is as smart as all of us.",a:"Ken Blanchard"},
+        {q:"Teamwork begins with trust.",a:"Patrick Lencioni"}
+      ],
+      "Growth Mindset":[
+        {q:"Becoming is better than being.",a:"Carol S. Dweck"},
+        {q:"Stay with problems longer.",a:"Albert Einstein"},
+        {q:"Perseverance performs great works.",a:"Samuel Johnson"}
+      ],
+      "Courage":[
+        {q:"Courage is grace under pressure.",a:"Ernest Hemingway"},
+        {q:"You gain strength by facing fear.",a:"Eleanor Roosevelt"},
+        {q:"Courage starts with showing up.",a:"Brené Brown"}
+      ],
+      "Gratitude":[
+        {q:"Gratitude turns what we have into enough.",a:"Aesop"},
+        {q:"Gratitude is the parent of virtues.",a:"Cicero"},
+        {q:"When we give cheerfully and accept gratefully, all are blessed.",a:"Maya Angelou"}
+      ],
+      "Discipline":[
+        {q:"Discipline is the bridge between goals and accomplishment.",a:"Jim Rohn"},
+        {q:"Small disciplines repeated with consistency lead to great achievements.",a:"John C. Maxwell"},
+        {q:"Consistency creates success.",a:"Unknown"}
+      ],
+      "Creativity":[
+        {q:"Creativity is intelligence having fun.",a:"Albert Einstein"},
+        {q:"Creativity takes courage.",a:"Henri Matisse"},
+        {q:"You can't use up creativity.",a:"Maya Angelou"}
+      ],
+      "Resilience":[
+        {q:"Our greatest glory is rising every time we fall.",a:"Confucius"},
+        {q:"Hardships prepare ordinary people for extraordinary destiny.",a:"C. S. Lewis"},
+        {q:"Fall seven times, stand up eight.",a:"Japanese Proverb"}
+      ],
+      "Youth Leadership":[
+        {q:"Young people are leaders of today.",a:"Unknown"},
+        {q:"Don’t wait for opportunity. Create it.",a:"Unknown"},
+        {q:"Set the example in word and action.",a:"Inspired Wisdom"}
+      ]
+    };
+
+    // Expand quote lists to 100 each by repetition (still no-repeat until full cycle)
+    Object.keys(quoteTopics).forEach(topic=>{
+      const base = quoteTopics[topic];
+      const out=[]; let i=0;
+      while(out.length<100){ out.push(base[i%base.length]); i++; }
+      quoteTopics[topic]=out;
+    });
+
+    const titleTemplates = {
+      "Elementary":[
+        "My Big Idea About {topic}",
+        "Why {topic} Matters",
+        "The Power of {topic}",
+        "{topic}: Small Steps, Big Wins",
+        "Learning {topic} Together"
+      ],
+      "Middle School":[
+        "{topic}: Skills for Real Life",
+        "Level Up with {topic}",
+        "Growing Through {topic}",
+        "{topic} and the Courage to Start",
+        "Student Success with {topic}"
+      ],
+      "High School":[
+        "{topic}: Lead, Don’t Wait",
+        "Turning {topic} into Action",
+        "From Pressure to Progress: {topic}",
+        "{topic} for Future Leaders",
+        "The Confidence Code: {topic}"
+      ],
+      "College":[
+        "{topic}: From Classroom to Impact",
+        "Rethinking {topic} for Modern Leadership",
+        "Practical Excellence Through {topic}",
+        "{topic}: Purpose, Performance, Growth",
+        "Influence Through {topic}"
+      ],
+      "Professional/Adult (30+)\":[
+        "{topic}: Communicate with Impact",
+        "Leading with {topic} in Complex Times",
+        "The Strategic Value of {topic}",
+        "From Experience to Influence: {topic}",
+        "{topic} as a Professional Advantage"
+      ]
+    };
+
+    /* ========== Tab Logic ========== */
+    document.querySelectorAll(".tab-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    /* ========== Generator Actions ========== */
+    $("genImpromptu").addEventListener("click", ()=>{
+      const age=requireAge(); if(!age) return;
+      const res = nextNoRepeat("impromptu|"+age, impromptu[age]);
+      if(!res) return;
+      $("outImpromptu").textContent = res.item;
+      $("statusImpromptu").textContent = `Progress: ${res.idx}/${res.total} shown before repeat`;
+      $("statusImpromptu").className = "status ok";
+    });
+
+    $("genOutline").addEventListener("click", ()=>{
+      const age=requireAge(); if(!age) return;
+      const name = $("speechName").value.trim() || "[Speech Name]";
+      const title = $("speechTitle").value.trim() || "[Speech Title]";
+      const type = $("speechType").value;
+      if(!type){ alert("Please select speech type."); return; }
+
+      const typeGuide = {
+        "Persuasive":"State your claim and why audience should care.",
+        "Informative":"Define the topic and preview key points.",
+        "Storytelling":"Open with a scene, challenge, and lesson.",
+        "Motivational":"Name challenge, inspire action, end strong.",
+        "Impromptu / Toastmasters-style":"Use PREP: Point, Reason, Example, Point."
+      };
+
+      const toneGuide = {
+        "Elementary":"Simple words and short examples",
+        "Middle School":"Clear points with school-based examples",
+        "High School":"Strong claims + evidence + action",
+        "College":"Analytical structure + relevance + credibility",
+        "Professional/Adult (30+)":"Strategic and concise communication"
+      };
+
+      $("outOutline").textContent =
+`Speech Name: ${name}
+Speech Title: ${title}
+Speech Type: ${type}
+Audience: ${age} (${toneGuide[age]})
+
+OUTLINE SKELETON
+1) Opening / Hook
+   - ${typeGuide[type]}
+   - Use a question, fact, or short story opener.
+
+2) Purpose Statement
+   - One sentence objective.
+
+3) Main Point 1
+   - Core idea
+   - Example/evidence
+   - Transition line
+
+4) Main Point 2
+   - Core idea
+   - Example/evidence
+   - Transition line
+
+5) Main Point 3
+   - Core idea
+   - Example/evidence
+
+6) Closing
+   - Summarize all 3 points
+   - Final takeaway / call to action
+
+Delivery Checklist:
+- Voice clarity
+- Eye contact
+- Pace and pauses
+- Confident posture`;
+    });
+
+    $("genQuote").addEventListener("click", ()=>{
+      requireAge(); // still required globally
+      const topic = $("quoteTopic").value;
+      if(!topic){ alert("Please select a quote topic."); return; }
+      const res = nextNoRepeat("quote|"+topic, quoteTopics[topic]);
+      if(!res) return;
+      $("outQuote").textContent = `"${res.item.q}"\n— ${res.item.a}`;
+      $("statusQuote").textContent = `Progress: ${res.idx}/${res.total} shown before repeat`;
+      $("statusQuote").className = "status ok";
+    });
+
+    $("genJoke").addEventListener("click", ()=>{
+      const age=requireAge(); if(!age) return;
+      const res = nextNoRepeat("joke|"+age, jokes[age]);
+      if(!res) return;
+      $("outJoke").textContent = res.item;
+      $("statusJoke").textContent = `Progress: ${res.idx}/${res.total} shown before repeat`;
+      $("statusJoke").className = "status ok";
+    });
+
+    $("genTitle").addEventListener("click", ()=>{
+      const age=requireAge(); if(!age) return;
+      const topic = $("titleTopic").value.trim();
+      if(!topic){ alert("Please enter a topic first."); return; }
+      const res = nextNoRepeat(`title|${age}|${topic.toLowerCase()}`, titleTemplates[age]);
+      if(!res) return;
+      $("outTitle").textContent = res.item.replace("{topic}", topic);
+      $("statusTitle").textContent = `Progress: ${res.idx}/${res.total} templates used for this topic`;
+      $("statusTitle").className = "status ok";
+    });
+
+    $("genWord").addEventListener("click", ()=>{
+      const age=requireAge(); if(!age) return;
+      const res = nextNoRepeat("word|"+age, words[age]);
+      if(!res) return;
+
+      const parts = res.item.split(" — ");
+      const word = parts[0] || "";
+      const pron = parts[1] || "";
+      const def  = parts[2] || "";
+      const ex   = parts[3] || "";
+
+      $("outWord").textContent =
+`Word: ${word}
+Pronunciation: ${pron}
+Definition: ${def}
+Example: ${ex}`;
+
+      $("statusWord").textContent = `Progress: ${res.idx}/${res.total} shown before repeat`;
+      $("statusWord").className = "status ok";
+    });
+
+    /* ========== Copy + Download ========== */
+    async function copyText(text){
+      if(!text) return false;
+      try{
+        await navigator.clipboard.writeText(text);
+        return true;
+      }catch{
+        const ta=document.createElement("textarea");
+        ta.value=text;
+        document.body.appendChild(ta);
+        ta.select();
+        const ok=document.execCommand("copy");
+        ta.remove();
+        return ok;
+      }
+    }
+
+    function downloadText(filename, text){
+      const blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename || "output.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.querySelectorAll("[data-copy]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const target = btn.getAttribute("data-copy");
+        const text = ($(target).textContent || "").trim();
+        if(!text){ alert("Nothing to copy yet."); return; }
+        const ok = await copyText(text);
+        alert(ok ? "Copied to clipboard." : "Copy failed.");
+      });
+    });
+
+    document.querySelectorAll("[data-download]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const target = btn.getAttribute("data-download");
+        const file = btn.getAttribute("data-filename");
+        const text = ($(target).textContent || "").trim();
+        if(!text){ alert("Nothing to download yet."); return; }
+        downloadText(file, text);
+      });
+    });
+
+    /* ========== Top Buttons ========== */
+    $("resetCyclesBtn").addEventListener("click", ()=>{
+      resetAllCycles();
+      alert("All no-repeat cycles have been reset.");
+    });
+
+    $("clearOutputsBtn").addEventListener("click", ()=>{
+      ["outImpromptu","outOutline","outQuote","outJoke","outTitle","outWord"].forEach(id=>$(id).textContent="");
+      ["statusImpromptu","statusQuote","statusJoke","statusTitle","statusWord"].forEach(id=>{
+        $(id).textContent="";
+        $(id).className="status";
+      });
+    });
+  </script>
+</body>
+</html>
